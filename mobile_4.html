@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Pay Off or Invest?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green:       #00875A;
+      --green-dark:  #005C3C;
+      --green-light: #E3F5EF;
+      --green-glow:  rgba(0,135,90,0.12);
+      --black:       #0D0D0D;
+      --grey-2:      #3A3A3C;
+      --grey-3:      #8E8E93;
+      --grey-4:      #C7C7CC;
+      --grey-5:      #F2F2F7;
+      --white:       #FFFFFF;
+      --border:      #E5E5EA;
+      --red:         #FF3B30;
+      --card-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      --card-shadow-lg: 0 8px 30px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 26px;
+    }
+    html, body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--grey-5); color: var(--black); min-height: 100vh; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+    body { padding-bottom: 92px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp 0.22s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Screen 1 */
+    .funds-screen { padding: 28px 22px 16px; }
+    .funds-screen .big-q { font-size: 1.55rem; font-weight: 800; color: var(--black); letter-spacing: -0.03em; text-align: center; line-height: 1.2; margin-bottom: 6px; }
+    .funds-screen .sub-q { font-size: 0.82rem; color: var(--grey-3); text-align: center; line-height: 1.55; margin-bottom: 28px; max-width: 300px; margin-left: auto; margin-right: auto; }
+    .funds-input-card { background: var(--white); border-radius: var(--radius-xl); padding: 22px 26px; width: 100%; max-width: 360px; margin: 0 auto; display: flex; align-items: center; gap: 8px; box-shadow: var(--card-shadow-lg); border: 2px solid var(--green); transition: box-shadow 0.2s; }
+    .funds-input-card:focus-within { box-shadow: 0 0 0 4px var(--green-glow), var(--card-shadow-lg); }
+    .funds-input-card .symbol { font-family: 'DM Mono', monospace; font-size: 1.9rem; color: var(--green); font-weight: 600; flex-shrink: 0; }
+    .funds-input-card input { font-family: 'DM Mono', monospace; font-size: 1.9rem; font-weight: 600; background: transparent; border: none; outline: none; color: var(--black); width: 100%; }
+    .funds-input-card input::placeholder { color: var(--grey-4); }
+    .tax-relief-card { margin: 16px auto 0; max-width: 360px; background: var(--white); border-radius: var(--radius-md); padding: 14px 18px; box-shadow: var(--card-shadow); border: 1px solid var(--border); }
+    .tax-relief-card .trc-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--grey-3); margin-bottom: 10px; }
+    .feature-picker { max-width: 360px; margin: 24px auto 0; }
+    .feature-picker-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--grey-3); margin-bottom: 12px; text-align: center; }
+    .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feature-card { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 18px 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: all 0.18s; position: relative; box-shadow: var(--card-shadow); }
+    .feature-card:active { transform: scale(0.97); }
+    .feature-card.selected { border-color: var(--green); background: var(--green-light); box-shadow: 0 0 0 1px var(--green), var(--card-shadow); }
+    .feature-card .fc-icon { font-size: 1.8rem; line-height: 1; }
+    .feature-card .fc-title { font-size: 0.73rem; font-weight: 700; color: var(--black); text-align: center; line-height: 1.3; }
+    .feature-card .fc-check { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--grey-4); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: transparent; transition: all 0.15s; }
+    .feature-card.selected .fc-check { background: var(--green); border-color: var(--green); color: #fff; }
+
+    /* Input screens */
+    .inputs-screen { padding: 20px 20px 8px; }
+    .feature-page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .fp-icon { font-size: 1.4rem; width: 48px; height: 48px; background: linear-gradient(135deg, var(--green-dark), var(--green)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,135,90,0.3); }
+    .fp-title { font-size: 1.2rem; font-weight: 800; color: var(--black); letter-spacing: -0.02em; }
+    .fp-sub { font-size: 0.72rem; color: var(--grey-3); margin-top: 2px; }
+    .field-list { display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey-3); }
+    .field-input { display: flex; align-items: center; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--card-shadow); transition: border-color 0.15s, box-shadow 0.15s; }
+    .field-input:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow), var(--card-shadow); }
+    .field-input .pfx, .field-input .sfx { padding: 12px 13px; font-size: 0.82rem; color: var(--grey-3); background: var(--grey-5); font-family: 'DM Mono', monospace; flex-shrink: 0; }
+    .field-input input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; padding: 12px 13px; font-family: 'DM Mono', monospace; font-size: 1rem; color: var(--black); font-weight: 500; }
+    .field-input input::placeholder { color: var(--grey-4); }
+    .field-hint { font-size: 0.62rem; color: var(--grey-3); line-height: 1.4; }
+    .field-hint.prefilled { color: var(--green); font-weight: 600; }
+    .toggle-group { display: flex; gap: 6px; }
+    .toggle-btn { flex: 1; padding: 10px 6px; font-size: 0.7rem; font-weight: 700; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--white); color: var(--grey-3); cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; transition: all 0.15s; box-shadow: var(--card-shadow); }
+    .toggle-btn:active { transform: scale(0.97); }
+    .toggle-btn.active { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(0,135,90,0.3); }
+
+    /* API panels */
+    .api-panel { margin-top: 12px; padding: 12px 14px; background: var(--white); border-radius: var(--radius-sm); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+    .api-status { font-size: 0.65rem; color: var(--grey-3); }
+    .api-status.error { color: var(--red); }
+    .api-summary { display: none; font-size: 0.65rem; color: var(--grey-2); line-height: 1.55; }
+    .api-summary strong { color: var(--black); }
+    .api-detail { display: none; margin-top: 10px; }
+    .api-toggle { background: none; border: none; font-size: 0.62rem; font-weight: 700; color: var(--green); cursor: pointer; padding: 0; text-decoration: underline; margin-top: 6px; display: none; }
+    .rate-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.65rem; }
+    .rate-item:last-child { border-bottom: none; }
+    .rate-item-left { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .rate-item-bank { font-weight: 700; color: var(--black); font-size: 0.7rem; }
+    .rate-item-name { color: var(--grey-3); font-size: 0.6rem; }
+    .rate-item-pct { font-family: 'DM Mono', monospace; font-weight: 700; color: var(--green); font-size: 0.9rem; white-space: nowrap; }
+    .use-btn { font-size: 0.6rem; font-weight: 700; padding: 5px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--green); background: transparent; color: var(--green); cursor: pointer; }
+    .rate-item.best { background: var(--green-light); margin: 0 -14px; padding: 9px 14px; }
+    .period-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.62rem; }
+    .period-row:last-child { border-bottom: none; }
+    .period-label { color: var(--grey-3); }
+    .period-vals { display: flex; gap: 14px; }
+    .period-val { font-family: 'DM Mono', monospace; font-weight: 600; color: var(--black); }
+    .detail-note { font-size: 0.58rem; color: var(--grey-3); margin-top: 8px; line-height: 1.5; }
+    .readonly-display { font-family: 'DM Mono', monospace; font-size: 0.95rem; font-weight: 600; color: var(--black); padding: 12px 13px; background: var(--green-light); border: 1.5px solid var(--green); border-radius: var(--radius-sm); }
+
+    /* Loading screen */
+    .loading-screen-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 200px); padding: 30px 24px; text-align: center; }
+    .loading-pulse { width: 64px; height: 64px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; margin-bottom: 18px; animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(0,135,90,0.3); } 50% { transform:scale(1.06); box-shadow:0 0 0 14px rgba(0,135,90,0); } }
+    .loading-title { font-size: 1.15rem; font-weight: 800; color: var(--black); letter-spacing: -0.02em; margin-bottom: 6px; }
+    .loading-sub { font-size: 0.75rem; color: var(--grey-3); margin-bottom: 24px; line-height: 1.5; max-width: 260px; }
+    .loading-tasks { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; }
+    .loading-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--grey-2); font-weight: 500; box-shadow: var(--card-shadow); transition: border-color 0.3s; }
+    .loading-row.done { border-color: var(--green); }
+    .load-spinner { font-size: 1rem; flex-shrink: 0; }
+
+    /* Results screen */
+    .results-screen { padding: 16px 18px 8px; }
+    .results-intro { font-size: 0.72rem; color: var(--grey-3); margin-bottom: 16px; line-height: 1.5; }
+    .winner-banner { background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 6px 24px rgba(0,92,60,0.25); }
+    .winner-banner .wb-label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); }
+    .winner-banner .wb-value { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-top: 3px; }
+    .result-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-md); margin-bottom: 14px; overflow: hidden; box-shadow: var(--card-shadow); }
+    .result-card-head { background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%); padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+    .rc-icon { font-size: 1rem; width: 30px; height: 30px; background: rgba(255,255,255,0.18); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rc-title { font-size: 0.88rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .rc-sub { font-size: 0.62rem; color: rgba(255,255,255,0.65); margin-top: 1px; }
+    .rc-selector { padding: 12px 16px 0; }
+    .rc-selector-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--grey-3); margin-bottom: 8px; }
+    .rc-main { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--green-light); }
+    .rc-main-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey-3); }
+    .rc-main-value { font-family: 'DM Mono', monospace; font-size: 1.4rem; font-weight: 700; color: var(--green); letter-spacing: -0.01em; }
+    .rc-detail-toggle { width: 100%; background: var(--green-light); border: none; border-top: 1px solid rgba(0,135,90,0.15); padding: 10px 16px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green); cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; -webkit-tap-highlight-color: transparent; }
+    .rc-detail-toggle:active { background: rgba(0,135,90,0.08); }
+    .rc-detail-panel { display: none; border-top: 1px solid var(--border); padding: 14px 16px; background: var(--white); }
+    .rc-detail-panel.open { display: block; }
+    .rc-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .rc-detail-item { display: flex; flex-direction: column; gap: 3px; }
+    .rc-detail-item-label { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey-3); }
+    .rc-detail-item-value { font-family: 'DM Mono', monospace; font-size: 0.88rem; font-weight: 600; color: var(--black); }
+    .rc-detail-item-value.green { color: var(--green); }
+    .rc-detail-item-value.red   { color: var(--red); }
+    /* Results table */
+    .results-screen { padding: 16px 18px 8px; }
+    .results-table {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden;
+      box-shadow: var(--card-shadow); margin-bottom: 14px;
+    }
+    .rt-row {
+      display: grid; grid-template-columns: 1fr auto auto 64px;
+      border-top: 1px solid var(--border); gap: 8px;
+      align-items: center; padding: 12px 14px;
+      flex-wrap: wrap;
+    }
+    .rt-row:first-of-type { border-top: none; }
+    .rt-col-option { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rt-icon { font-size: 1.2rem; flex-shrink: 0; line-height: 1; }
+    .rt-label-wrap { min-width: 0; }
+    .rt-label { font-size: 0.78rem; font-weight: 700; color: var(--black); line-height: 1.2; }
+    .rt-sublabel { font-size: 0.6rem; color: var(--grey-3); margin-top: 1px; }
+    .rt-col-value { text-align: right; }
+    .rt-col-yr1   { text-align: right; }
+    .rt-value {
+      font-family: 'DM Mono', monospace; font-size: 0.95rem;
+      font-weight: 700; color: var(--green); white-space: nowrap;
+    }
+    .rt-value-yr1 {
+      font-family: 'DM Mono', monospace; font-size: 0.78rem;
+      font-weight: 600; color: var(--grey-2); white-space: nowrap;
+    }
+    .rt-value-yr1-label {
+      font-size: 0.52rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--grey-3); white-space: nowrap;
+    }
+    .rt-na { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--grey-4); }
+    .rt-col-detail { display: flex; justify-content: flex-end; }
+    .rt-detail-btn {
+      font-size: 0.65rem; font-weight: 700; padding: 6px 12px;
+      border-radius: var(--radius-sm); border: 1.5px solid var(--green);
+      background: transparent; color: var(--green); cursor: pointer;
+      -webkit-tap-highlight-color: transparent; white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .rt-detail-btn.open { background: var(--green); color: #fff; }
+    .rt-detail-btn:active { transform: scale(0.97); }
+
+    .rt-expand {
+      display: none; grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      margin: 0 -14px; padding: 12px 14px 8px;
+      background: var(--grey-5);
+    }
+    .rt-expand.open { display: block; }
+    .rt-detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;
+    }
+    .rt-detail-item { display: flex; flex-direction: column; gap: 2px; }
+    .rt-dl { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--grey-3); }
+    .rt-dv { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 600; color: var(--black); }
+    .rt-dv.green { color: var(--green); }
+    .rt-dv.red   { color: var(--red); }
+    .rt-note { font-size: 0.58rem; color: var(--grey-3); line-height: 1.5; margin-bottom: 10px; }
+    .rt-product-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 700; color: var(--green);
+      text-decoration: none; padding: 8px 12px;
+      border: 1.5px solid var(--green); border-radius: var(--radius-sm);
+      background: var(--white); transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent; margin-top: 2px;
+    }
+    .rt-product-link:active { background: var(--green); color: #fff; }
+    .rt-inline-selector { margin-bottom: 12px; }
+    .rt-inline-label {
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--grey-3); margin-bottom: 6px; display: block;
+    }
+    .footer-note { font-size: 0.6rem; color: var(--grey-3); line-height: 1.65; padding: 4px 2px 0; }
+    .empty-state { text-align: center; padding: 48px 28px; color: var(--grey-3); font-size: 0.82rem; line-height: 1.65; }
+
+    /* Bottom bar */
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); padding: 12px 18px 16px; display: flex; gap: 12px; z-index: 200; }
+    .bottom-btn { flex: 1; padding: 14px; font-size: 0.8rem; font-weight: 700; letter-spacing: -0.01em; border-radius: var(--radius-md); cursor: pointer; border: none; -webkit-tap-highlight-color: transparent; text-align: center; transition: all 0.15s; }
+    .bottom-btn:active { transform: scale(0.97); }
+    .bottom-btn.primary { background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%); color: #fff; box-shadow: 0 4px 16px rgba(0,92,60,0.3); }
+    .bottom-btn.secondary { background: var(--white); color: var(--green); border: 1.5px solid var(--green); }
+    .bottom-btn:disabled { opacity: 0.4; transform: none; }
+  </style>
+</head>
+<body>
+
+
+
+
+<!-- SCREEN: FUNDS + FEATURE PICKER -->
+<div class="screen active" id="screen-funds">
+  <div class="funds-screen">
+    <div class="big-q">Pot</div>
+
+    <div class="funds-input-card">
+      <span class="symbol">£</span>
+      <input type="number" id="availableFunds" placeholder="20,000" min="0" inputmode="decimal" autofocus />
+    </div>
+
+    <div class="tax-relief-card">
+      <div class="trc-label">Your income tax band</div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="p-basic-btn"  onclick="setTaxRelief('basic')">Basic (20%)</button>
+        <button class="toggle-btn"        id="p-higher-btn" onclick="setTaxRelief('higher')">Higher (40%)</button>
+      </div>
+    </div>
+
+    <div class="feature-picker">
+      <div class="feature-picker-label">What would you like to compare?</div>
+      <div class="feature-grid">
+        <div class="feature-card selected" id="fc-mortgage" onclick="toggleFeature('mortgage')">
+          <span class="fc-check">✓</span>
+          <div class="fc-icon">🏠</div>
+          <div class="fc-title">Pay off mortgage</div>
+        </div>
+        <div class="feature-card selected" id="fc-savings" onclick="toggleFeature('savings')">
+          <span class="fc-check">✓</span>
+          <div class="fc-icon">💰</div>
+          <div class="fc-title">Keep in savings</div>
+        </div>
+        <div class="feature-card selected" id="fc-invest" onclick="toggleFeature('invest')">
+          <span class="fc-check">✓</span>
+          <div class="fc-icon">📈</div>
+          <div class="fc-title">Invest the money</div>
+        </div>
+        <div class="feature-card selected" id="fc-pension" onclick="toggleFeature('pension')">
+          <span class="fc-check">✓</span>
+          <div class="fc-icon">🏦</div>
+          <div class="fc-title">Pay into pension</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: MORTGAGE INPUTS -->
+<div class="screen" id="screen-mortgage">
+  <!-- Background fetch status strip — shows while live data is arriving -->
+  <div id="fetch-status-bar" style="display:none; margin:14px 20px 0; padding:10px 14px; background:var(--white); border:1.5px solid var(--border); border-radius:var(--radius-sm); display:flex; flex-direction:column; gap:6px;">
+    <div style="font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--grey-3); margin-bottom:2px;">Fetching live data in background…</div>
+    <div id="load-row-mortgage" style="display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--grey-2);">
+      <span id="load-spin-mortgage">⏳</span><span>Avg mortgage rate after fixed</span>
+    </div>
+    <div id="load-row-savings" style="display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--grey-2);">
+      <span id="load-spin-savings1">⏳</span><span>Best fixed-rate savings accounts</span>
+    </div>
+    <div id="load-row-forecast" style="display:flex; align-items:center; gap:8px; font-size:0.72rem; color:var(--grey-2);">
+      <span id="load-spin-savings2">⏳</span><span>Long-term savings rate forecast</span>
+    </div>
+  </div>
+  <div class="inputs-screen">
+    <div class="feature-page-head">
+      <div class="fp-icon">🏠</div>
+      <div><div class="fp-title">Mortgage</div><div class="fp-sub">Tell us about your current mortgage</div></div>
+    </div>
+
+    <div class="field-list">
+      <div class="field">
+        <div class="field-label">Outstanding balance</div>
+        <div class="field-input"><span class="pfx">£</span><input type="number" id="mortgageBalance" placeholder="200,000" min="0" inputmode="decimal" /></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Years remaining</div>
+        <div class="field-input"><input type="number" id="mortgageYears" placeholder="20" min="1" max="40" inputmode="decimal" /><span class="sfx">yrs</span></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Current fixed rate</div>
+        <div class="field-input"><input type="number" id="fixedRate" placeholder="4.5" min="0" step="0.01" inputmode="decimal" /><span class="sfx">%</span></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Years on this rate</div>
+        <div class="field-input"><input type="number" id="fixedYears" placeholder="2" min="0" max="40" inputmode="decimal" /><span class="sfx">yrs</span></div>
+        <div class="field-hint">Remaining on your fixed deal</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Avg rate after fixed</div>
+        <div class="field-input"><input type="number" id="avgRate" placeholder="auto" min="0" step="0.01" inputmode="decimal" /><span class="sfx">%</span></div>
+        <div class="field-hint" id="avgRate-hint">Pre-filled with live data — tap to overtype</div>
+      </div>
+    </div>
+
+    <div class="api-panel" id="avg-rate-panel" style="display:none;">
+      <div class="api-status" id="avg-rate-loading">Fetching historical mortgage rate data…</div>
+      <div class="api-status error" id="avg-rate-error" style="display:none;"></div>
+      <div class="api-summary" id="avg-rate-summary"></div>
+      <button class="api-toggle" id="avg-rate-toggle-btn" onclick="toggleAvgRateDetail()">Show breakdown ▾</button>
+      <div class="api-detail" id="avg-rate-detail">
+        <div id="avg-rate-rows"></div>
+        <div class="detail-note">Source: Bank of England IADB · Historical data only — not a forecast.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: INVEST INPUTS -->
+<div class="screen" id="screen-invest">
+  <div class="inputs-screen">
+    <div class="feature-page-head">
+      <div class="fp-icon">📈</div>
+      <div><div class="fp-title">Invest</div><div class="fp-sub">Choose a Lloyds Ready-Made Investment risk level</div></div>
+    </div>
+    <div class="field-list">
+      <div class="field">
+        <div class="field-label">Lloyds Ready-Made Investment</div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-risk="low"    onclick="setRisk('low')">Cautious</button>
+          <button class="toggle-btn"        data-risk="medium" onclick="setRisk('medium')">Balanced</button>
+          <button class="toggle-btn"        data-risk="high"   onclick="setRisk('high')">Adventurous</button>
+        </div>
+        <div class="field-hint" id="i-rateHint">Managed Growth Fund 2 · mainly bonds · low risk</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: PENSION INPUTS -->
+<div class="screen" id="screen-pension">
+  <div class="inputs-screen">
+    <div class="feature-page-head">
+      <div class="fp-icon">🏦</div>
+      <div><div class="fp-title">Pension</div><div class="fp-sub">Based on DWP default fund data & FRC projection rates</div></div>
+    </div>
+    <div class="field-list">
+      <div class="field">
+        <div class="field-label">Years to retirement</div>
+        <div class="field-input"><input type="number" id="p-years-to-retirement" placeholder="20" min="1" max="50" inputmode="decimal" /><span class="sfx">yrs</span></div>
+        <div class="field-hint">How long until you plan to retire</div>
+      </div>
+      <div id="p-rate-info" style="display:none; background:var(--green-light); border:1.5px solid var(--green); border-radius:var(--radius-sm); padding:12px 14px;">
+        <div style="font-size:0.67rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--grey-3); margin-bottom:6px;">Estimated blended growth rate</div>
+        <div style="font-family:'DM Mono',monospace; font-size:1.3rem; font-weight:700; color:var(--green);" id="p-blended-rate-display">—</div>
+        <div style="font-size:0.6rem; color:var(--grey-3); margin-top:6px; line-height:1.5;" id="p-rate-explanation">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results-screen">
+
+    <div class="winner-banner">
+      <div class="wb-label">Available funds</div>
+      <div class="wb-value" id="wb-funds-display">£—</div>
+    </div>
+
+    <div id="result-cards-wrap">
+      <!-- Tax toggle -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-size:0.7rem; color:var(--grey-3); font-weight:500;">Totals shown</div>
+        <div style="display:flex; border:1.5px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; background:var(--white);">
+          <button id="tax-btn-gross" onclick="setTaxView('gross')"
+            style="padding:6px 14px; font-size:0.65rem; font-weight:700; border:none; cursor:pointer; background:var(--green); color:#fff; -webkit-tap-highlight-color:transparent;">
+            Untaxed
+          </button>
+          <button id="tax-btn-net" onclick="setTaxView('net')"
+            style="padding:6px 14px; font-size:0.65rem; font-weight:700; border:none; cursor:pointer; background:transparent; color:var(--grey-3); -webkit-tap-highlight-color:transparent;">
+            Taxed
+          </button>
+        </div>
+      </div>
+
+      <div class="results-table">
+
+        <!-- Mortgage row -->
+        <div class="rt-row" id="rc-mortgage">
+          <div class="rt-col-option">
+            <span class="rt-icon">&#127968;</span>
+            <div class="rt-label-wrap">
+              <div class="rt-label">Pay off mortgage</div>
+              <div class="rt-sublabel">Interest saved</div>
+            </div>
+          </div>
+          <div class="rt-col-value"><div class="rt-value" id="m-totalSaving">—</div></div>
+          <div class="rt-col-yr1"><div class="rt-value-yr1-label">Yr 1</div><div class="rt-na">n/a</div></div>
+          <div class="rt-col-detail"><button class="rt-detail-btn" onclick="toggleRtDetail('m-expand')">Detail</button></div>
+          <div class="rt-expand" id="m-expand">
+            <div class="rt-detail-grid">
+              <div class="rt-detail-item"><span class="rt-dl">New balance</span><span class="rt-dv" id="m-newBalance">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Saved (fixed rate)</span><span class="rt-dv green" id="m-fixedSaving">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Saved (variable rate)</span><span class="rt-dv green" id="m-varSaving">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Paid off early by</span><span class="rt-dv green" id="m-earlyMonths">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Savings row -->
+        <div class="rt-row" id="rc-savings">
+          <div class="rt-col-option">
+            <span class="rt-icon">&#128176;</span>
+            <div class="rt-label-wrap">
+              <div class="rt-label">Keep in savings</div>
+              <div class="rt-sublabel">Interest earned</div>
+            </div>
+          </div>
+          <div class="rt-col-value"><div class="rt-value" id="s-totalInterest">—</div></div>
+          <div class="rt-col-yr1"><div class="rt-value-yr1-label">Yr 1</div><div class="rt-value-yr1" id="s-yr1-display">—</div></div>
+          <div class="rt-col-detail"><button class="rt-detail-btn" onclick="toggleRtDetail('s-expand')">Detail</button></div>
+          <div class="rt-expand" id="s-expand">
+            <div class="rt-detail-grid">
+              <div class="rt-detail-item"><span class="rt-dl">Interest year 1</span><span class="rt-dv green" id="s-year1">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Balance after yr 1</span><span class="rt-dv" id="s-bal1">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Final balance</span><span class="rt-dv" id="s-finalBalance">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Tax on interest</span><span class="rt-dv red" id="s-tax">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Interest after tax</span><span class="rt-dv green" id="s-netInterest">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Tax band</span><span class="rt-dv" id="s-tax-hint">—</span></div>
+            </div>
+            <a class="rt-product-link" id="savings-product-link" href="https://www.moneysavingexpert.com/savings/best-cash-isa/" target="_blank" rel="noopener">Find best savings accounts →</a>
+          </div>
+        </div>
+
+        <!-- Invest row -->
+        <div class="rt-row" id="rc-invest">
+          <div class="rt-col-option">
+            <span class="rt-icon">&#128200;</span>
+            <div class="rt-label-wrap">
+              <div class="rt-label">Invest the money</div>
+              <div class="rt-sublabel">Estimated gain</div>
+            </div>
+          </div>
+          <div class="rt-col-value"><div class="rt-value" id="i-highGain">—</div></div>
+          <div class="rt-col-yr1"><div class="rt-value-yr1-label">Yr 1</div><div class="rt-value-yr1" id="i-yr1-display">—</div></div>
+          <div class="rt-col-detail"><button class="rt-detail-btn" onclick="toggleRtDetail('i-expand')">Detail</button></div>
+          <div class="rt-expand" id="i-expand">
+            <div class="rt-inline-selector">
+              <span class="rt-inline-label">Risk level</span>
+              <div class="toggle-group">
+                <button class="toggle-btn active" data-risk-r="low"    onclick="setRisk('low')">Cautious</button>
+                <button class="toggle-btn"        data-risk-r="medium" onclick="setRisk('medium')">Balanced</button>
+                <button class="toggle-btn"        data-risk-r="high"   onclick="setRisk('high')">Adventurous</button>
+              </div>
+            </div>
+            <div class="rt-detail-grid">
+              <div class="rt-detail-item"><span class="rt-dl">Fund</span><span class="rt-dv" id="i-fundName">Managed Growth Fund 2</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Rate range</span><span class="rt-dv" id="i-rateRange">0% – 2%</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Low estimate (gain)</span><span class="rt-dv green" id="i-lowGain">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Low estimate (final)</span><span class="rt-dv green" id="i-lowFinal">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">High estimate (final)</span><span class="rt-dv green" id="i-highFinal">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Est. CGT (high)</span><span class="rt-dv red" id="i-tax">—</span></div>
+            </div>
+            <div class="rt-note">Past performance is not a reliable indicator of future results. After-tax estimate uses CGT rates of 18% (basic) / 24% (higher) with £3,000 annual exempt amount applied to total gain at disposal. Actual tax depends on your full circumstances.</div>
+            <a class="rt-product-link" href="https://www.lloydsbank.com/investments/ready-made-investments.html" target="_blank" rel="noopener">Open a Lloyds Ready-Made Investment &#8594;</a>
+          </div>
+        </div>
+
+        <!-- Pension row -->
+        <div class="rt-row" id="rc-pension">
+          <div class="rt-col-option">
+            <span class="rt-icon">&#127974;</span>
+            <div class="rt-label-wrap">
+              <div class="rt-label">Pay into pension</div>
+              <div class="rt-sublabel">Value at retirement</div>
+            </div>
+          </div>
+          <div class="rt-col-value"><div class="rt-value" id="p-at-mortgage">—</div></div>
+          <div class="rt-col-yr1"><div class="rt-value-yr1-label">Yr 1</div><div class="rt-na">n/a</div></div>
+          <div class="rt-col-detail"><button class="rt-detail-btn" onclick="toggleRtDetail('p-expand')">Detail</button></div>
+          <div class="rt-expand" id="p-expand">
+            <div class="rt-detail-grid">
+              <div class="rt-detail-item"><span class="rt-dl">Amount invested</span><span class="rt-dv" id="p-invested">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">With tax relief</span><span class="rt-dv" id="p-with-relief">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Tax relief added</span><span class="rt-dv green" id="p-relief-amount">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Blended growth rate</span><span class="rt-dv" id="p-blended-rate-result">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Growth earned</span><span class="rt-dv green" id="p-growth-full">—</span></div>
+              <div class="rt-detail-item"><span class="rt-dl">Total gain</span><span class="rt-dv green" id="p-total-gain">—</span></div>
+            </div>
+            <div class="rt-note">DWP Pension Provider Survey 2024/25: default funds ~8.6% p.a. at 30+ years, falling to ~3.0% at retirement (lifestyling). Before charges and tax on drawdown.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="empty-state" id="results-empty" style="display:none;">You didn't select any options. Go back and pick at least one.</div>
+    <div class="footer-note">&#9888;&#65039; Illustrative only — not financial advice. Tax, charges and early repayment fees not fully reflected.</div>
+  </div>
+</div>
+
+
+<div class="bottom-bar">
+  <button class="bottom-btn secondary" id="back-btn" onclick="goBack()" style="display:none;">Back</button>
+  <button class="bottom-btn primary"   id="next-btn" onclick="goNext()">Next</button>
+</div>
+
+<!-- Hidden inputs and API panels for savings (no input screen — populated by auto-fetch) -->
+<div style="display:none;" aria-hidden="true">
+  <input type="number" id="savingsRate" />
+  <input type="number" id="savingsAvgRate" />
+  <span id="savingsRate-hint"></span>
+  <span id="savingsAvgRate-hint"></span>
+
+  <div id="rates-panel">
+    <div id="rates-loading"></div>
+    <div id="rates-error"></div>
+    <div id="rates-applied-label"></div>
+    <button id="rates-toggle-btn" onclick="toggleRatesList()"></button>
+    <div id="rates-list">
+      <div id="rates-items"></div>
+      <div id="rates-source"></div>
+    </div>
+  </div>
+
+  <div id="forecast-panel">
+    <div id="forecast-loading"></div>
+    <div id="forecast-error"></div>
+    <div id="forecast-label"></div>
+    <button id="forecast-toggle-btn" onclick="toggleForecastDetail()"></button>
+    <div id="forecast-detail">
+      <div id="forecast-rows"></div>
+      <div id="forecast-source"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fmt = n => (n == null || isNaN(n)) ? '—' : '£' + Math.round(n).toLocaleString('en-GB');
+  const fmtPct = (n, dp=2) => { const v = parseFloat(n); return isNaN(v) ? 'n/a' : v.toFixed(dp) + '%'; };
+  function val(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+  function setEl(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+
+  // ── Feature selection ────────────────────────────────────────────────────
+  const ALL_FEATURES = ['mortgage','savings','invest','pension'];
+  const FEATURE_META = { mortgage:{icon:'🏠',label:'Mortgage'}, savings:{icon:'💰',label:'Savings'}, invest:{icon:'📈',label:'Invest'}, pension:{icon:'🏦',label:'Pension'} };
+  let selectedFeatures = new Set(ALL_FEATURES);
+
+  function toggleFeature(name) {
+    const card = document.getElementById('fc-' + name);
+    if (selectedFeatures.has(name)) { selectedFeatures.delete(name); card.classList.remove('selected'); }
+    else { selectedFeatures.add(name); card.classList.add('selected'); }
+  }
+
+  // ── Screen flow ──────────────────────────────────────────────────────────
+  // Savings has no input screen — rate data is fetched automatically.
+  // buildScreenOrder only inserts mortgage, invest, pension input screens.
+  let screenOrder = [];
+  let currentIndex = 0;
+  const INPUT_SCREENS = ['mortgage','invest','pension']; // savings excluded
+
+  function buildScreenOrder() {
+    screenOrder = ['funds'];
+    INPUT_SCREENS.forEach(f => { if (selectedFeatures.has(f)) screenOrder.push(f); });
+    screenOrder.push('results');
+  }
+
+  function renderProgress() {
+    const track = document.getElementById('progress-track');
+    if (track) {
+      track.innerHTML = '';
+      screenOrder.forEach((s, i) => {
+        const seg = document.createElement('div');
+        seg.className = 'progress-seg' + (i < currentIndex ? ' done' : i === currentIndex ? ' active' : '');
+        track.appendChild(seg);
+      });
+    }
+    const caption = document.getElementById('step-caption');
+    if (caption) {
+      const name = screenOrder[currentIndex];
+      const label = name === 'funds' ? 'Available funds' : name === 'results' ? 'Your results' : FEATURE_META[name].label;
+      caption.textContent = `Step ${currentIndex + 1} of ${screenOrder.length} · ${label}`;
+    }
+  }
+
+  function showScreenByName(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goToIndex(i) {
+    currentIndex = i;
+    showScreenByName(screenOrder[currentIndex]);
+    renderProgress();
+    document.getElementById('back-btn').style.display = currentIndex === 0 ? 'none' : 'block';
+    document.getElementById('next-btn').style.display = 'block';
+    document.getElementById('next-btn').textContent = screenOrder[currentIndex] === 'results' ? 'Start over' : 'Next';
+    if (screenOrder[currentIndex] === 'results') { renderResultCards(); update(); }
+  }
+
+  function goNext() {
+    if (screenOrder[currentIndex] === 'funds') {
+      const funds = val('availableFunds');
+      if (funds == null) { document.getElementById('availableFunds').focus(); return; }
+      if (selectedFeatures.size === 0) return;
+      buildScreenOrder();
+      goToIndex(1);            // go straight to first feature screen
+      runAllFetches();         // fire fetches in background — no await
+      return;
+    }
+    if (screenOrder[currentIndex] === 'results') { goToIndex(0); return; }
+    goToIndex(currentIndex + 1);
+  }
+
+  function goBack() {
+    if (currentIndex > 0) goToIndex(currentIndex - 1);
+  }
+
+  function toggleRtDetail(expandId) {
+    const panel = document.getElementById(expandId);
+    if (!panel) return;
+    const open = panel.classList.toggle('open');
+    // Find the Detail button — it's in the previous sibling .rt-col-detail
+    const row = panel.closest('.rt-row');
+    if (row) {
+      const btn = row.querySelector('.rt-detail-btn');
+      if (btn) {
+        btn.textContent = open ? 'Hide' : 'Detail';
+        btn.classList.toggle('open', open);
+      }
+    }
+  }
+
+  function renderResultCards() {
+    ALL_FEATURES.forEach(f => {
+      const row = document.getElementById('rc-' + f);
+      if (row) row.style.display = selectedFeatures.has(f) ? '' : 'none';
+    });
+    const empty = document.getElementById('results-empty');
+    const wrap  = document.getElementById('result-cards-wrap');
+    if (empty) empty.style.display = selectedFeatures.size === 0 ? '' : 'none';
+    if (wrap)  wrap.style.display  = selectedFeatures.size === 0 ? 'none' : '';
+  }
+
+  // ── Background fetches — fire and forget from goNext ────────────────────
+  // Runs in background while user fills in mortgage inputs.
+  // Shows a subtle status bar on the mortgage screen; hides it when all done.
+  async function runAllFetches() {
+    const bar  = document.getElementById('fetch-status-bar');
+    const rowM = document.getElementById('load-row-mortgage');
+    const rowS = document.getElementById('load-row-savings');
+    const rowF = document.getElementById('load-row-forecast');
+
+    // Show only rows relevant to selected features; hide bar if nothing to fetch
+    const needsMortgage = selectedFeatures.has('mortgage');
+    const needsSavings  = selectedFeatures.has('savings');
+    if (rowM) rowM.style.display = needsMortgage ? 'flex' : 'none';
+    if (rowS) rowS.style.display = needsSavings  ? 'flex' : 'none';
+    if (rowF) rowF.style.display = needsSavings  ? 'flex' : 'none';
+
+    const tasks = [];
+    if (needsMortgage) tasks.push(suggestAvgRate());
+    if (needsSavings)  { tasks.push(findBestRates()); tasks.push(forecastSavingsRate()); }
+
+    if (tasks.length === 0) return;
+
+    // Show the status bar while fetching
+    if (bar) { bar.style.display = 'flex'; bar.style.removeProperty('display'); bar.style.display = ''; }
+
+    await Promise.allSettled(tasks);
+
+    // Hide status bar once everything has settled
+    if (bar) bar.style.display = 'none';
+  }
+
+  // ── Toggle helpers ───────────────────────────────────────────────────────
+  function toggleRcDetail(id) {
+    const panel = document.getElementById(id);
+    const open  = panel.classList.toggle('open');
+    const arrow = document.getElementById(id.replace('-detail','-detail-arrow'));
+    if (arrow) arrow.textContent = open ? '▴' : '▾';
+    const btn = panel.previousElementSibling;
+    const span = btn ? btn.querySelector('span:first-child') : null;
+    if (span) span.textContent = open ? 'Hide detail' : 'Detail';
+  }
+  function toggleAvgRateDetail() {
+    const d = document.getElementById('avg-rate-detail');
+    const b = document.getElementById('avg-rate-toggle-btn');
+    const open = d.style.display !== 'block';
+    d.style.display = open ? 'block' : 'none';
+    b.textContent = open ? 'Hide breakdown ▴' : 'Show breakdown ▾';
+  }
+  function toggleRatesList() {
+    const d = document.getElementById('rates-list');
+    const b = document.getElementById('rates-toggle-btn');
+    const open = d.style.display !== 'block';
+    d.style.display = open ? 'block' : 'none';
+    b.textContent = open ? 'Hide all rates ▴' : 'Show all rates ▾';
+  }
+  function toggleForecastDetail() {
+    const d = document.getElementById('forecast-detail');
+    const b = document.getElementById('forecast-toggle-btn');
+    const open = d.style.display !== 'block';
+    d.style.display = open ? 'block' : 'none';
+    b.textContent = open ? 'Hide detail ▴' : 'Show detail ▾';
+  }
+
+  // ── State ────────────────────────────────────────────────────────────────
+  const RISK = {
+    low:    { lo:0, hi:2, fund:'Managed Growth Fund 2', hint:'Mainly bonds · low risk · 5yr return ~4.3% total' },
+    medium: { lo:2, hi:5, fund:'Managed Growth Fund 4', hint:'Shares, bonds & property · moderate risk' },
+    high:   { lo:3, hi:8, fund:'Managed Growth Fund 6', hint:'Mainly shares · higher risk · 5yr return ~25% total' }
+  };
+  let currentRisk = 'low';
+  let pensionTaxRelief = 'basic';
+  let showAfterTax = false; // toggle: false = before tax, true = after tax
+
+  function setTaxView(mode) {
+    showAfterTax = (mode === 'net');
+    document.getElementById('tax-btn-gross').style.background = showAfterTax ? 'transparent' : 'var(--green)';
+    document.getElementById('tax-btn-gross').style.color      = showAfterTax ? 'var(--grey-3)' : '#fff';
+    document.getElementById('tax-btn-net').style.background   = showAfterTax ? 'var(--green)' : 'transparent';
+    document.getElementById('tax-btn-net').style.color        = showAfterTax ? '#fff' : 'var(--grey-3)';
+    update();
+  }
+
+  // ── Pension: DWP-based de-risked blended rate ────────────────────────────
+  // Source: DWP Pension Provider Survey 2024/25 — gross annualised returns
+  // for largest DC default funds over prior 5 years by years-to-retirement:
+  //   30+ yrs: 8.6%  |  20 yrs: ~7%  |  10 yrs: ~5.5%  |  5 yrs: 3.6%  |  0: 3.0%
+  // This models a typical lifestyle glide path that de-risks as you approach retirement.
+  // We simulate year-by-year at the interpolated rate for that remaining horizon.
+
+  function dwpRateForYearsLeft(yearsLeft) {
+    // Piecewise linear interpolation between DWP data points
+    if (yearsLeft >= 30) return 8.6;
+    if (yearsLeft >= 20) return 8.6 - (8.6 - 7.0) * (30 - yearsLeft) / 10;
+    if (yearsLeft >= 10) return 7.0 - (7.0 - 5.5) * (20 - yearsLeft) / 10;
+    if (yearsLeft >= 5)  return 5.5 - (5.5 - 3.6) * (10 - yearsLeft) / 5;
+    if (yearsLeft >= 0)  return 3.6 - (3.6 - 3.0) * (5  - yearsLeft) / 5;
+    return 3.0;
+  }
+
+  function pensionBlendedRate(yearsToRetirement) {
+    // Simulate compound growth year by year using the de-risked rate for each year
+    // (rate changes each year as years-remaining decreases)
+    let factor = 1;
+    for (let yr = yearsToRetirement; yr > 0; yr--) {
+      const rate = dwpRateForYearsLeft(yr) / 100;
+      factor *= (1 + rate);
+    }
+    // Back-calculate the single equivalent annual rate
+    const blended = (Math.pow(factor, 1 / yearsToRetirement) - 1) * 100;
+    return { blended: Math.round(blended * 10) / 10, factor };
+  }
+
+  function pensionCalc(contribution, taxRelief, yearsToRetirement) {
+    const rr = taxRelief === 'higher' ? 0.40 : 0.20;
+    const grossed = contribution / (1 - rr);
+    const { blended, factor } = pensionBlendedRate(yearsToRetirement);
+    const atRetirement = grossed * factor;
+    return {
+      contribution, grossedUp: grossed, reliefAmount: grossed - contribution,
+      atMortgage: atRetirement,   // displayed as "value at retirement"
+      growthAtFull: atRetirement - grossed,
+      totalGain: atRetirement - contribution,
+      blendedRate: blended
+    };
+  }
+
+  function pensionRateExplanation(yearsToRetirement) {
+    if (yearsToRetirement >= 25) return `${yearsToRetirement} years to retirement — mostly growth assets (~8–9% early years), gradually de-risking. DWP data: default funds average 8.6% p.a. at 30 years out.`;
+    if (yearsToRetirement >= 15) return `${yearsToRetirement} years to retirement — balanced growth/de-risking phase. Typical glide path starts reducing equity exposure around now.`;
+    if (yearsToRetirement >= 8)  return `${yearsToRetirement} years to retirement — active de-risking underway, shifting from equities to bonds. DWP data: returns average ~5–7% in this phase.`;
+    if (yearsToRetirement >= 3)  return `${yearsToRetirement} years to retirement — close to retirement, mostly bonds/cash. DWP data: default funds average 3.6% at 5 years out.`;
+    return `${yearsToRetirement} year(s) to retirement — at or near retirement allocation. DWP data: ~3.0% average at retirement.`;
+  }
+
+  // ── Maths ────────────────────────────────────────────────────────────────
+  function monthsSaved(balance, lump, totalYears, fixedRate, fixedYears, avgRate) {
+    const totalMonths = Math.round(totalYears * 12);
+    const fxMonths    = Math.min(Math.round(fixedYears * 12), totalMonths);
+    const reduced = balance - Math.min(lump, balance);
+    if (reduced <= 0) return totalMonths;
+    let bal = reduced, month = 0;
+    while (bal > 0.005 && month < totalMonths) {
+      const r   = (month < fxMonths ? fixedRate : avgRate) / 100 / 12;
+      const rem = totalMonths - month;
+      const pmt = r === 0 ? bal / rem : bal * r * Math.pow(1+r,rem) / (Math.pow(1+r,rem)-1);
+      bal -= (pmt - bal * r); if (bal < 0) bal = 0; month++;
+    }
+    return totalMonths - month;
+  }
+
+  function amortise(startBalance, totalYears, fixedRate, fixedYears, avgRate) {
+    const totalMonths = Math.round(totalYears * 12);
+    const fxMonths    = Math.min(Math.round(fixedYears * 12), totalMonths);
+    let balance = startBalance, totalInterest = 0, fixedInterest = 0, varInterest = 0;
+    for (let month = 0; month < totalMonths; month++) {
+      if (balance <= 0.005) break;
+      const inFixed = month < fxMonths;
+      const r = (inFixed ? fixedRate : avgRate) / 100 / 12;
+      const rem = totalMonths - month;
+      const pmt = r === 0 ? balance / rem : balance * r * Math.pow(1+r,rem) / (Math.pow(1+r,rem)-1);
+      const interest = balance * r;
+      totalInterest += interest;
+      if (inFixed) fixedInterest += interest; else varInterest += interest;
+      balance -= (pmt - interest); if (balance < 0) balance = 0;
+    }
+    return { totalInterest, fixedInterest, varInterest };
+  }
+
+  function interestSaved(lump, balance, years, fixedRate, fixedYears, avgRate) {
+    const eff = Math.min(lump, balance);
+    const before = amortise(balance,     years, fixedRate, fixedYears, avgRate);
+    const after  = amortise(balance-eff, years, fixedRate, fixedYears, avgRate);
+    return { effectiveLump:eff, newBalance:balance-eff,
+      fixedSaving: before.fixedInterest - after.fixedInterest,
+      varSaving:   before.varInterest   - after.varInterest,
+      totalSaving: before.totalInterest - after.totalInterest };
+  }
+
+  function savingsGrowth(principal, totalYears, rate1, avgRate) {
+    if (totalYears < 1) return { year1Interest:0, balanceAfterYear1:principal, finalBalance:principal, totalInterest:0 };
+    const y1 = principal * (rate1 / 100);
+    let bal = principal + y1;
+    for (let y = 2; y <= totalYears; y++) bal *= (1 + avgRate / 100);
+    return { year1Interest:y1, balanceAfterYear1:principal+y1, finalBalance:bal, totalInterest:bal-principal };
+  }
+
+  function investGrowth(principal, totalYears, annualRate) {
+    const final = principal * Math.pow(1 + annualRate / 100, totalYears);
+    return { finalBalance:final, gain:final-principal };
+  }
+
+
+  // ── Update ───────────────────────────────────────────────────────────────
+  function update() {
+    const funds      = val('availableFunds');
+    const balance    = val('mortgageBalance');
+    const years      = val('mortgageYears');
+    const fixedRate  = val('fixedRate');
+    const fixedYears = val('fixedYears') ?? 0;
+    const avgRate    = val('avgRate');
+    const savRate    = val('savingsRate');
+    const savAvgRate = val('savingsAvgRate');
+
+    setEl('wb-funds-display', fmt(funds));
+
+    // Mortgage
+    if (funds != null && balance != null && years != null && fixedRate != null && avgRate != null) {
+      const r = interestSaved(funds, balance, years, fixedRate, fixedYears, avgRate);
+      setEl('m-totalSaving', fmt(r.totalSaving));
+      setEl('m-newBalance',  fmt(r.newBalance));
+      setEl('m-fixedSaving', fmt(r.fixedSaving));
+      setEl('m-varSaving',   fmt(r.varSaving));
+      const early = monthsSaved(balance, funds, years, fixedRate, fixedYears, avgRate);
+      if (early <= 0) { setEl('m-earlyMonths', 'No time saved'); }
+      else {
+        const yrs = Math.floor(early/12), mths = early%12;
+        const parts = [];
+        if (yrs  > 0) parts.push(yrs  + (yrs===1?' year':' years'));
+        if (mths > 0) parts.push(mths + (mths===1?' month':' months'));
+        setEl('m-earlyMonths', parts.join(' ') + ' earlier');
+      }
+    } else {
+      ['m-totalSaving','m-newBalance','m-fixedSaving','m-varSaving','m-earlyMonths'].forEach(id => setEl(id,'—'));
+    }
+
+    // Savings (uses auto-fetched savingsRate and savingsAvgRate — no input screen)
+    if (funds != null && savRate != null && years != null) {
+      const s = savingsGrowth(funds, years, savRate, savAvgRate ?? savRate);
+      const isHigher = pensionTaxRelief === 'higher';
+      const psa      = isHigher ? 500 : 1000;
+      const taxRate  = isHigher ? 0.40 : 0.20;
+      const tax      = Math.max(0, s.totalInterest - psa) * taxRate;
+      const netInterest = s.totalInterest - tax;
+      // Headline: before or after tax depending on toggle
+      setEl('s-totalInterest', showAfterTax ? fmt(netInterest) : fmt(s.totalInterest));
+      // Year 1: interest in first year, taxed if toggle on
+      const yr1Tax = Math.max(0, s.year1Interest - psa) * taxRate;
+      setEl('s-yr1-display', showAfterTax ? fmt(s.year1Interest - yr1Tax) : fmt(s.year1Interest));
+      setEl('s-year1',         fmt(s.year1Interest));
+      setEl('s-bal1',          fmt(s.balanceAfterYear1));
+      setEl('s-finalBalance',  fmt(s.finalBalance));
+      setEl('s-tax',           tax > 0 ? fmt(tax) : '£0 (within PSA)');
+      setEl('s-netInterest',   fmt(netInterest));
+      setEl('s-tax-hint',      isHigher ? 'Higher rate (40%) · £500 PSA' : 'Basic rate (20%) · £1,000 PSA');
+    } else {
+      ['s-totalInterest','s-year1','s-bal1','s-finalBalance','s-tax','s-netInterest','s-tax-hint','s-yr1-display'].forEach(id => setEl(id,'—'));
+    }
+
+    // Invest
+    if (funds != null) {
+      const { lo, hi } = RISK[currentRisk];
+      const low  = investGrowth(funds, years ?? 0, lo);
+      const high = investGrowth(funds, years ?? 0, hi);
+      // CGT: £3,000 annual exempt amount (2024/25+), 18% basic / 24% higher rate
+      // We apply it to the total gain (simplified: one disposal at the end)
+      const isHigher   = pensionTaxRelief === 'higher';
+      const cgtRate    = isHigher ? 0.24 : 0.18;
+      const cgtExempt  = 3000;
+      const taxHigh    = Math.max(0, high.gain - cgtExempt) * cgtRate;
+      const taxLow     = Math.max(0, low.gain  - cgtExempt) * cgtRate;
+      const netHighGain = high.gain - taxHigh;
+      const netLowGain  = low.gain  - taxLow;
+      setEl('i-highGain',  showAfterTax ? fmt(netHighGain) : fmt(high.gain));
+      setEl('i-lowFinal',  fmt(low.finalBalance));
+      setEl('i-lowGain',   showAfterTax ? fmt(netLowGain)  : fmt(low.gain));
+      setEl('i-highFinal', fmt(high.finalBalance));
+      // Add CGT detail row content
+      setEl('i-tax',       showAfterTax ? fmt(taxHigh) : '—');
+      // Year 1 invest gain (high rate, 1 year compound)
+      const yr1InvestGain = investGrowth(funds, 1, hi).gain;
+      const yr1InvestCGT  = Math.max(0, yr1InvestGain - cgtExempt) * cgtRate;
+      setEl('i-yr1-display', showAfterTax ? fmt(yr1InvestGain - yr1InvestCGT) : fmt(yr1InvestGain));
+    } else {
+      ['i-highGain','i-lowFinal','i-lowGain','i-highFinal','i-tax','i-yr1-display'].forEach(id => setEl(id,'—'));
+    }
+
+    // Pension
+    const pYearsToRet = val('p-years-to-retirement');
+    if (funds != null && pYearsToRet != null && pYearsToRet > 0) {
+      const p = pensionCalc(funds, pensionTaxRelief, pYearsToRet);
+      const rateInfo = document.getElementById('p-rate-info');
+      if (rateInfo) rateInfo.style.display = '';
+      setEl('p-blended-rate-display', fmtPct(p.blendedRate, 1).replace('%', '% p.a. blended'));
+      setEl('p-rate-explanation', pensionRateExplanation(pYearsToRet));
+      setEl('p-years-display',      pYearsToRet + ' yrs');
+      setEl('p-at-mortgage',        fmt(p.atMortgage));
+      setEl('p-invested',           fmt(p.contribution));
+      setEl('p-with-relief',        fmt(p.grossedUp));
+      setEl('p-relief-amount',      fmt(p.reliefAmount));
+      setEl('p-blended-rate-result', fmtPct(p.blendedRate, 1).replace('%', '% p.a.'));
+      setEl('p-growth-full',        fmt(p.growthAtFull));
+      setEl('p-total-gain',         fmt(p.totalGain));
+    } else {
+      const rateInfo = document.getElementById('p-rate-info');
+      if (rateInfo) rateInfo.style.display = 'none';
+      ['p-years-display','p-at-mortgage','p-invested','p-with-relief',
+       'p-relief-amount','p-blended-rate-result','p-growth-full','p-total-gain'].forEach(id => setEl(id,'—'));
+    }
+  }
+
+  // ── Selectors ────────────────────────────────────────────────────────────
+  function setRisk(level) {
+    currentRisk = level;
+    document.querySelectorAll('[data-risk]').forEach(b => b.classList.toggle('active', b.dataset.risk === level));
+    document.querySelectorAll('[data-risk-r]').forEach(b => b.classList.toggle('active', b.dataset.riskR === level));
+    const r = RISK[level];
+    setEl('i-rateHint', r.hint);
+    const rr = document.getElementById('i-rateRange'); if (rr) rr.textContent = r.lo + '% – ' + r.hi + '%';
+    const fn = document.getElementById('i-fundName');  if (fn) fn.textContent = r.fund;
+    update();
+  }
+
+  function setTaxRelief(level) {
+    pensionTaxRelief = level;
+    document.getElementById('p-basic-btn').classList.toggle('active',  level === 'basic');
+    document.getElementById('p-higher-btn').classList.toggle('active', level === 'higher');
+    update();
+  }
+
+  // ── JSON helpers ─────────────────────────────────────────────────────────
+  function extractJson(text) {
+    const start = text.indexOf('{');
+    if (start === -1) return null;
+    let depth = 0, inString = false, escape = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (escape) { escape = false; continue; }
+      if (ch === '\\') { escape = true; continue; }
+      if (ch === '"') { inString = !inString; continue; }
+      if (inString) continue;
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth === 0) return text.slice(start, i + 1); }
+    }
+    return null;
+  }
+
+  function safeJsonParse(jsonStr) {
+    try { return JSON.parse(jsonStr); }
+    catch (e1) {
+      try { return JSON.parse(jsonStr.replace(/,\s*([}\]])/g, '$1').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"')); }
+      catch (e2) { throw e1; }
+    }
+  }
+
+  function markLoadingDone(key, failed) {
+    const spin = document.getElementById('load-spin-' + key);
+    if (spin) spin.textContent = failed ? '⚠️' : '✅';
+    const row = spin ? spin.closest('[id^="load-row-"]') : null;
+    if (row && !failed) row.style.color = 'var(--green)';
+    // Hide the bar once all visible rows are ticked
+    const bar = document.getElementById('fetch-status-bar');
+    if (bar) {
+      const visibleRows = [...bar.querySelectorAll('[id^="load-row-"]')].filter(r => r.style.display !== 'none');
+      const allDone = visibleRows.every(r => { const s = r.querySelector('[id^="load-spin-"]'); return s && (s.textContent === '✅' || s.textContent === '⚠️'); });
+      if (allDone) setTimeout(() => { bar.style.display = 'none'; }, 1200);
+    }
+  }
+
+  function useRate(rate) {
+    const input = document.getElementById('savingsRate');
+    if (input) { input.value = rate.toFixed(2); input.dispatchEvent(new Event('input')); }
+  }
+
+  function showApiPanel(panelId, loadingId, errorId) {
+    const p = document.getElementById(panelId); if (p) p.style.display = '';
+    const l = document.getElementById(loadingId); if (l) l.style.display = '';
+    const e = document.getElementById(errorId); if (e) e.style.display = 'none';
+  }
+
+  // ── Fetch: best savings rates ────────────────────────────────────────────
+  async function findBestRates() {
+    showApiPanel('rates-panel','rates-loading','rates-error');
+    const summary   = document.getElementById('rates-applied-label');
+    const items     = document.getElementById('rates-items');
+    const source    = document.getElementById('rates-source');
+    const toggleBtn = document.getElementById('rates-toggle-btn');
+    if (summary)   summary.style.display = 'none';
+    if (toggleBtn) toggleBtn.style.display = 'none';
+    if (items)     items.innerHTML = '';
+
+    try {
+      // Try Worker KV cache first for best savings rate
+      if (WORKER_URL) {
+        const workerData = await fetchRatesFromWorker();
+        if (workerData && workerData.savings_rate && workerData.savings_rate.best_rate) {
+          const sr = workerData.savings_rate;
+          useRate(parseFloat(sr.best_rate));
+          if (document.getElementById('rates-loading')) document.getElementById('rates-loading').style.display = 'none';
+          if (summary) { summary.innerHTML = `Best rate applied: <strong>${sr.best_bank}</strong> at <strong style="color:var(--green)">${fmtPct(sr.best_rate)} AER</strong> (${sr.best_term})`; summary.style.display = 'block'; }
+          if (toggleBtn) toggleBtn.style.display = 'block';
+          if (items && sr.accounts) { sr.accounts.forEach((acc,idx) => { const d=document.createElement('div'); d.className='rate-item'+(idx===0?' best':''); d.innerHTML=`<div class="rate-item-left"><div class="rate-item-bank">${acc.bank}${idx===0?' *':''}</div><div class="rate-item-name">${acc.product} - ${acc.term}</div></div><div style="display:flex;align-items:center;gap:8px;"><span class="rate-item-pct">${fmtPct(acc.rate)}</span><button class="use-btn" onclick="useRate(${parseFloat(acc.rate)})">Use</button></div>`; items.appendChild(d); }); }
+          if (source) source.textContent = 'Cached - ' + (sr.fetched_date||'today') + ' - Verify with provider before opening.';
+          const hint = document.getElementById('savingsRate-hint');
+          if (hint) { hint.textContent = 'From cache (updated today) - tap to overtype'; hint.className = 'field-hint prefilled'; }
+          // Update the product link to point to the best bank
+          const productLink = document.getElementById('savings-product-link');
+          if (productLink && sr.best_bank) {
+            productLink.href = bankUrl(sr.best_bank);
+            productLink.textContent = 'Open an account with ' + sr.best_bank + ' \u2192';
+          }
+          markLoadingDone('savings1');
+          return;
+        }
+      }
+      // No cache yet — force Worker to fetch it now
+      if (WORKER_URL) {
+        const res = await fetch(`${WORKER_URL}/rates?force=true`);
+        const workerData = await res.json();
+        if (workerData && workerData.savings_rate && workerData.savings_rate.best_rate) {
+          const sr = workerData.savings_rate;
+          useRate(parseFloat(sr.best_rate));
+          if (document.getElementById('rates-loading')) document.getElementById('rates-loading').style.display = 'none';
+          if (summary) { summary.innerHTML = `Best rate applied: <strong>${sr.best_bank}</strong> at <strong style="color:var(--green)">${fmtPct(sr.best_rate)} AER</strong> (${sr.best_term})`; summary.style.display = 'block'; }
+          if (toggleBtn) toggleBtn.style.display = 'block';
+          const hint = document.getElementById('savingsRate-hint');
+          if (hint) { hint.textContent = 'Pre-filled with live data - tap to overtype'; hint.className = 'field-hint prefilled'; }
+          const productLink = document.getElementById('savings-product-link');
+          if (productLink && sr.best_bank) {
+            productLink.href = bankUrl(sr.best_bank);
+            productLink.textContent = 'Open an account with ' + sr.best_bank + ' \u2192';
+          }
+          markLoadingDone('savings1');
+          return;
+        }
+      }
+      throw new Error('Could not retrieve savings rates from Worker');
+    } catch(err) {
+      if (document.getElementById('rates-loading')) document.getElementById('rates-loading').style.display = 'none';
+      const e = document.getElementById('rates-error'); if(e){ e.style.display=''; e.textContent='Could not retrieve rates: '+(err.message||'unknown error')+'. Please enter a rate manually.'; }
+      markLoadingDone('savings1', true);
+    }
+  }
+
+  // ── Worker URL ───────────────────────────────────────────────────────────
+  // After deploying rate-cache-worker, replace this with your worker URL.
+  // e.g. 'https://rate-cache-worker.YOUR-SUBDOMAIN.workers.dev'
+  // Leave as null to fall back to calling Claude directly (slower, no caching).
+  const WORKER_URL = 'https://rate-cache-worker.potapp.workers.dev';
+
+  // ── Fetch: avg mortgage rate + savings forecast (Worker-backed) ──────────
+  // Tries the Worker first (returns KV cache if fresh, else fetches live).
+  // Falls back to calling Claude directly if WORKER_URL is not set.
+  async function fetchRatesFromWorker() {
+    if (!WORKER_URL) return null;
+    const res = await fetch(`${WORKER_URL}/rates`);
+    if (!res.ok) throw new Error(`Worker returned ${res.status}`);
+    return res.json(); // { mortgage, savings, meta }
+  }
+
+  // Bank search URLs — maps bank name keywords to their savings product page
+  const BANK_URLS = {
+    'marcus':      'https://www.marcus.co.uk/uk/en/savings',
+    'goldman':     'https://www.marcus.co.uk/uk/en/savings',
+    'atom':        'https://www.atombank.co.uk/savings',
+    'chase':       'https://www.chase.co.uk/gb/en/savings',
+    'nationwide':  'https://www.nationwide.co.uk/savings',
+    'barclays':    'https://www.barclays.co.uk/savings',
+    'hsbc':        'https://www.hsbc.co.uk/savings',
+    'lloyds':      'https://www.lloydsbank.com/savings',
+    'natwest':     'https://www.natwest.com/savings',
+    'santander':   'https://www.santander.co.uk/personal/savings',
+    'virgin':      'https://uk.virginmoney.com/savings',
+    'skipton':     'https://www.skipton.co.uk/savings',
+    'yorkshire':   'https://www.ybs.co.uk/savings',
+    'coventry':    'https://www.coventrybuildingsociety.co.uk/savings',
+    'oxbury':      'https://www.oxbury.com/savings',
+    'afin':        'https://www.afinbank.co.uk/savings',
+    'harborough':  'https://www.marketharborough.co.uk/savings',
+    'zopa':        'https://www.zopa.com/savings',
+    'monzo':       'https://monzo.com/savings',
+  };
+
+  function bankUrl(bankName) {
+    if (!bankName) return 'https://www.moneysavingexpert.com/savings/best-cash-isa/';
+    const lower = bankName.toLowerCase();
+    for (const [key, url] of Object.entries(BANK_URLS)) {
+      if (lower.includes(key)) return url;
+    }
+    // Fallback: Google search for the bank's savings page
+    return `https://www.google.com/search?q=${encodeURIComponent(bankName + ' savings account')}`;
+  }
+
+  function applyMortgageData(parsed) {
+    const input = document.getElementById('avgRate');
+    const rateVal = parseFloat(parsed.suggested_rate);
+    if (input && !isNaN(rateVal)) { input.value = rateVal.toFixed(2); input.dispatchEvent(new Event('input')); }
+
+    if (document.getElementById('avg-rate-loading')) document.getElementById('avg-rate-loading').style.display = 'none';
+    const summary = document.getElementById('avg-rate-summary');
+    if (summary) { summary.innerHTML=`Rate applied: <strong style="color:var(--green)">${fmtPct(parsed.suggested_rate)}</strong> · 2yr: <strong>${fmtPct(parsed.current_2yr)}</strong> · 5yr: <strong>${fmtPct(parsed.current_5yr)}</strong> · 15yr avg: <strong>${fmtPct(parsed.blended_avg)}</strong>`; summary.style.display='block'; }
+    const rows = document.getElementById('avg-rate-rows');
+    if (rows) {
+      rows.innerHTML = '';
+      if (parsed.note) { const n=document.createElement('div'); n.className='detail-note'; n.style.marginBottom='6px'; n.textContent=parsed.note; rows.appendChild(n); }
+      const hdr=document.createElement('div'); hdr.className='period-row'; hdr.innerHTML=`<span class="period-label" style="font-weight:700;color:var(--black)">Period</span><span class="period-vals"><span class="period-val" style="color:var(--grey-3)">2yr</span><span class="period-val" style="color:var(--grey-3)">5yr</span></span>`; rows.appendChild(hdr);
+      (parsed.periods||[]).forEach(p => { const d=document.createElement('div'); d.className='period-row'; d.innerHTML=`<span class="period-label">${p.label}</span><span class="period-vals"><span class="period-val">${fmtPct(p.avg_2yr)}</span><span class="period-val">${fmtPct(p.avg_5yr)}</span></span>`; rows.appendChild(d); });
+    }
+    const toggleBtn = document.getElementById('avg-rate-toggle-btn');
+    if (toggleBtn) toggleBtn.style.display = 'block';
+    const hint = document.getElementById('avgRate-hint');
+    if (hint) { hint.textContent = parsed._from_cache ? '📦 From cache (updated today) — tap to overtype' : 'Pre-filled with live data — tap to overtype'; hint.className = 'field-hint prefilled'; }
+  }
+
+  function applySavingsData(parsed) {
+    const input = document.getElementById('savingsAvgRate');
+    const avgRateVal = parseFloat(parsed.suggested_avg_rate);
+    if (input && !isNaN(avgRateVal)) { input.value = avgRateVal.toFixed(2); input.dispatchEvent(new Event('input')); }
+
+    if (document.getElementById('forecast-loading')) document.getElementById('forecast-loading').style.display = 'none';
+    const summary = document.getElementById('forecast-label');
+    if (summary) { summary.innerHTML=`Avg rate applied: <strong style="color:var(--green)">${fmtPct(parsed.suggested_avg_rate)}</strong> · Bank Rate: <strong>${fmtPct(parsed.current_bank_rate)}</strong> · Horizon: <strong>${parsed.forecast_horizon||'—'}</strong>`; summary.style.display='block'; }
+    const rows = document.getElementById('forecast-rows');
+    const src  = document.getElementById('forecast-source');
+    if (rows) {
+      rows.innerHTML = '';
+      if (parsed.methodology) { const n=document.createElement('div'); n.className='detail-note'; n.style.marginBottom='6px'; n.textContent=parsed.methodology; rows.appendChild(n); }
+      const hdr=document.createElement('div'); hdr.className='period-row'; hdr.innerHTML=`<span class="period-label" style="font-weight:700;color:var(--black)">Source</span><span class="period-vals"><span class="period-val" style="color:var(--grey-3)">Date</span><span class="period-val" style="color:var(--grey-3)">Bank Rate</span></span>`; rows.appendChild(hdr);
+      (parsed.forecasts||[]).forEach(f => { const d=document.createElement('div'); d.className='period-row'; d.innerHTML=`<span class="period-label">${f.source||'—'}</span><span class="period-vals"><span class="period-val">${f.date||'—'}</span><span class="period-val">${fmtPct(f.bank_rate_end_year)}</span></span>`; rows.appendChild(d); });
+    }
+    if (src) src.textContent = (parsed.source_note||'OBR, BoE') + ' · Savings estimated ~0.5-1.5% below Bank Rate · Not a guarantee.';
+    const toggleBtn = document.getElementById('forecast-toggle-btn');
+    if (toggleBtn) toggleBtn.style.display = 'block';
+    const hint = document.getElementById('savingsAvgRate-hint');
+    if (hint) { hint.textContent = parsed._from_cache ? '📦 From cache (updated today) — tap to overtype' : 'Pre-filled with live data — tap to overtype'; hint.className = 'field-hint prefilled'; }
+  }
+
+  async function suggestAvgRate() {
+    showApiPanel('avg-rate-panel','avg-rate-loading','avg-rate-error');
+    document.getElementById('avg-rate-summary').style.display = 'none';
+    document.getElementById('avg-rate-toggle-btn').style.display = 'none';
+
+    try {
+      // Try Worker (KV cache) first
+      if (WORKER_URL) {
+        const workerData = await fetchRatesFromWorker();
+        if (workerData?.mortgage) {
+          const data = { ...workerData.mortgage, _from_cache: workerData.meta?.source === 'kv_cache' };
+          applyMortgageData(data);
+          markLoadingDone('mortgage');
+          return;
+        }
+      }
+      // Fallback: call Claude directly
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model:'claude-sonnet-4-6', max_tokens:1000,
+          tools:[{type:'web_search_20250305',name:'web_search'}],
+          system:`You are a UK mortgage data assistant. Search for current and historical UK fixed-rate mortgage averages. Respond with ONLY a JSON object — no text before or after, no markdown. The JSON MUST include a field called exactly "suggested_rate" (a number). Example:
+{"current_2yr":5.10,"current_5yr":4.85,"blended_avg":3.7,"suggested_rate":4.0,"periods":[{"label":"2010-2014","avg_2yr":3.5,"avg_5yr":3.9},{"label":"2015-2019","avg_2yr":1.8,"avg_5yr":2.3},{"label":"2020-2022","avg_2yr":1.5,"avg_5yr":1.8},{"label":"2023-2025","avg_2yr":5.2,"avg_5yr":4.8}],"note":"Rates peaked in 2023 and are easing."}`,
+          messages:[{role:'user',content:'Search for current UK 2yr and 5yr fixed mortgage rates and historical averages. JSON only, starting with {'}]
+        })
+      });
+      const data = await res.json();
+      const raw = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+      console.debug('[mortgage rate] raw:', raw.slice(0,600));
+      const parsed = safeJsonParse(extractJson(raw) || '{}');
+      console.debug('[mortgage rate] parsed:', JSON.stringify(parsed).slice(0,300));
+      // Model sometimes uses alternative field names — normalise them
+      const suggestedRate = parsed.suggested_rate ?? parsed.suggested_avg_rate ?? parsed.recommended_rate ?? parsed.average_rate ?? parsed.avg_rate;
+      if (!suggestedRate) throw new Error('Missing suggested_rate — keys found: ' + Object.keys(parsed).join(', '));
+      parsed.suggested_rate = suggestedRate;
+      applyMortgageData(parsed);
+      markLoadingDone('mortgage');
+    } catch(err) {
+      if (document.getElementById('avg-rate-loading')) document.getElementById('avg-rate-loading').style.display = 'none';
+      const e = document.getElementById('avg-rate-error'); if(e){ e.style.display=''; e.textContent='Could not retrieve data: '+(err.message||'unknown error')+'. Please enter a rate manually.'; }
+      markLoadingDone('mortgage', true);
+    }
+  }
+
+  async function forecastSavingsRate() {
+    showApiPanel('forecast-panel','forecast-loading','forecast-error');
+    document.getElementById('forecast-label').style.display = 'none';
+    document.getElementById('forecast-toggle-btn').style.display = 'none';
+
+    try {
+      // Try Worker (KV cache) first
+      if (WORKER_URL) {
+        const workerData = await fetchRatesFromWorker();
+        if (workerData?.savings) {
+          const data = { ...workerData.savings, _from_cache: workerData.meta?.source === 'kv_cache' };
+          applySavingsData(data);
+          markLoadingDone('savings2');
+          return;
+        }
+      }
+      // Fallback: call Claude directly
+      const years   = val('mortgageYears');
+      const horizon = years ? `${Math.round(years)} years` : 'the next 10-15 years';
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model:'claude-sonnet-4-6', max_tokens:1000,
+          tools:[{type:'web_search_20250305',name:'web_search'}],
+          system:`You are a UK interest rate research assistant. Search for the latest OBR and Bank of England Bank Rate forecasts. Estimate a realistic average savings rate over ${horizon}. Savings rates track Bank Rate at roughly 0.5-1.5% below it. You MUST respond with ONLY a single valid JSON object — no text before or after, no markdown fences, no trailing commas. Keep the forecasts array to a MAXIMUM of 3 entries and keep all text fields short and free of quotation marks. Start with { and end with }:
+{"suggested_avg_rate":3.2,"current_bank_rate":4.25,"forecast_horizon":"${horizon}","methodology":"Based on OBR March 2025 forecasts.","forecasts":[{"source":"OBR","date":"Mar 2025","bank_rate_end_year":3.75,"note":""}],"source_note":"OBR EFO BoE MPC"}`,
+          messages:[{role:'user',content:`Search for OBR and Bank of England interest rate forecasts. Realistic average savings rate over ${horizon}? JSON only, starting with {`}]
+        })
+      });
+      const data = await res.json();
+      const raw = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+      const parsed = safeJsonParse(extractJson(raw) || '{}');
+      if (parsed.suggested_avg_rate == null) throw new Error('Missing suggested_avg_rate');
+      applySavingsData(parsed);
+      markLoadingDone('savings2');
+    } catch(err) {
+      if (document.getElementById('forecast-loading')) document.getElementById('forecast-loading').style.display = 'none';
+      const e = document.getElementById('forecast-error'); if(e){ e.style.display=''; e.textContent='Could not retrieve forecast: '+(err.message||'unknown error')+'. Please enter a rate manually.'; }
+      markLoadingDone('savings2', true);
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  document.querySelectorAll('input[type="number"]').forEach(el => el.addEventListener('input', update));
+  buildScreenOrder();
+  goToIndex(0);
+</script>
+</body>
+</html>
